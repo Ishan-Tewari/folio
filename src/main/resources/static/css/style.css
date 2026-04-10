@@ -1,0 +1,99 @@
+/* Bookstore Inventory - Custom Styles */
+
+body {
+    font-size: 0.9rem;
+}
+
+/* Sidebar nav active state */
+.nav-pills .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #fff !important;
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Stock level color coding */
+.stock-out {
+    color: #dc3545 !important;
+    font-weight: 600;
+}
+
+.stock-critical {
+    color: #fd7e14 !important;
+    font-weight: 600;
+}
+
+.stock-low {
+    color: #ffc107 !important;
+    font-weight: 600;
+}
+
+/* Table tweaks */
+.table th {
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+
+/* Card header */
+.card-header {
+    font-size: 0.85rem;
+}
+
+/* Badge pill for item type */
+.badge-book { background-color: #0d6efd; }
+.badge-stationery { background-color: #6f42c1; }
+.badge-gift { background-color: #d63384; }
+
+/* Invoice line items table */
+#lineItemsTable td, #lineItemsTable th {
+    vertical-align: middle;
+}
+
+/* Replenishment status timeline */
+.timeline-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+.timeline-step::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: -50%;
+    right: 50%;
+    height: 2px;
+    background: #dee2e6;
+    z-index: 0;
+}
+
+.timeline-step:first-child::before { display: none; }
+
+.timeline-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #dee2e6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.timeline-dot.active {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.timeline-dot.done {
+    background: #198754;
+    color: #fff;
+}

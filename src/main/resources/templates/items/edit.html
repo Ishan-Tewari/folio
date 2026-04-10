@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Edit Item — Folio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{layout :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{layout :: sidebar(activePage='items')}"></div>
+    <main class="flex-grow-1 p-4" style="max-width: 700px;">
+        <h4 class="fw-bold mb-4">Edit Item</h4>
+
+        <form th:action="@{'/items/' + ${item.id} + '/edit'}" th:object="${itemDTO}" method="post">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Item Type</label>
+                <input type="text" class="form-control" th:value="${itemDTO.itemType}" readonly/>
+                <input type="hidden" th:field="*{itemType}"/>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Name</label>
+                <input type="text" th:field="*{name}" class="form-control"/>
+                <div th:if="${#fields.hasErrors('name')}" class="text-danger small" th:errors="*{name}"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Price (₹)</label>
+                    <input type="number" th:field="*{price}" class="form-control" step="0.01" min="0.01"/>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Quantity</label>
+                    <input type="number" th:field="*{quantity}" class="form-control" min="0"/>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Low Stock Threshold</label>
+                    <input type="number" th:field="*{lowStockThreshold}" class="form-control" min="0"/>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Category</label>
+                    <select th:field="*{categoryId}" class="form-select">
+                        <option value="">— None —</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Shelf</label>
+                    <select th:field="*{shelfId}" class="form-select">
+                        <option value="">— None —</option>
+                        <option th:each="s : ${shelves}" th:value="${s.id}" th:text="${s.code + ' – ' + (s.locationDescription ?: '')}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Book fields -->
+            <div th:if="${itemDTO.itemType.name() == 'BOOK'}">
+                <hr class="my-3"/>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Author</label>
+                        <input type="text" th:field="*{author}" class="form-control"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">ISBN</label>
+                        <input type="text" th:field="*{isbn}" class="form-control"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Publisher</label>
+                        <input type="text" th:field="*{publisher}" class="form-control"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Publication Year</label>
+                        <input type="number" th:field="*{publicationYear}" class="form-control"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stationery fields -->
+            <div th:if="${itemDTO.itemType.name() == 'STATIONERY'}">
+                <hr class="my-3"/>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Brand</label>
+                    <input type="text" th:field="*{brand}" class="form-control"/>
+                </div>
+            </div>
+
+            <!-- Gift fields -->
+            <div th:if="${itemDTO.itemType.name() == 'GIFT'}">
+                <hr class="my-3"/>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Occasion</label>
+                    <input type="text" th:field="*{occasion}" class="form-control"/>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-dark">Update Item</button>
+                <a th:href="@{/items}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+<div th:replace="~{layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

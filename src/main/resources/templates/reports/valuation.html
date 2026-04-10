@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Inventory Valuation — Folio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div th:replace="~{layout :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{layout :: sidebar(activePage='reports')}"></div>
+    <main class="flex-grow-1 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Inventory Valuation</h4>
+            <a th:href="@{/reports}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Reports
+            </a>
+        </div>
+
+        <div class="alert alert-primary py-2 small mb-3">
+            Total Inventory Value: <strong th:text="'₹' + ${#numbers.formatDecimal(totalValue, 1, 2)}"></strong>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Stock Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(items)}">
+                            <td colspan="5" class="text-center text-muted py-4">No items.</td>
+                        </tr>
+                        <tr th:each="row : ${items}">
+                            <td th:text="${row.itemName}"></td>
+                            <td th:text="${row.itemType}"></td>
+                            <td class="text-end" th:text="${row.quantity}"></td>
+                            <td class="text-end" th:text="'₹' + ${#numbers.formatDecimal(row.unitPrice, 1, 2)}"></td>
+                            <td class="text-end fw-semibold" th:text="'₹' + ${#numbers.formatDecimal(row.stockValue, 1, 2)}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>New Invoice — Folio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body>
+<div th:replace="~{layout :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{layout :: sidebar(activePage='invoices')}"></div>
+    <main class="flex-grow-1 p-4">
+        <h4 class="fw-bold mb-4">New Invoice</h4>
+
+        <div class="row g-4">
+            <!-- Left: Item search + line items -->
+            <div class="col-lg-8">
+                <!-- Item search -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <label class="form-label fw-semibold">Search Items</label>
+                        <input type="text" id="itemSearch" class="form-control"
+                               placeholder="Type item name to search..."/>
+                        <div id="searchResults" class="list-group mt-2" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <!-- Line items -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white fw-semibold">Line Items</div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" id="lineItemsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Type</th>
+                                    <th>Unit Price</th>
+                                    <th style="width:100px">Qty</th>
+                                    <th>Line Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lineItemsBody">
+                                <tr id="emptyRow">
+                                    <td colspan="6" class="text-muted text-center py-3">No items added yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Summary + customer -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white fw-semibold">Customer</div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <label class="form-label">Name</label>
+                            <input type="text" id="customerName" class="form-control" placeholder="Optional"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Phone</label>
+                            <input type="text" id="customerPhone" class="form-control" placeholder="Optional"/>
+                        </div>
+                        <div>
+                            <label class="form-label">Payment Method</label>
+                            <select id="paymentMethod" class="form-select">
+                                <option th:each="pm : ${paymentMethods}" th:value="${pm}" th:text="${pm}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Subtotal</span>
+                            <span id="subtotalDisplay">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Tax</span>
+                            <span id="taxDisplay">₹0.00</span>
+                        </div>
+                        <hr class="my-2"/>
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Total</span>
+                            <span id="totalDisplay" class="text-success">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorAlert" class="alert alert-danger py-2 small" style="display:none;"></div>
+
+                <div class="d-grid gap-2">
+                    <button id="submitBtn" class="btn btn-dark" onclick="submitInvoice()">
+                        <i class="bi bi-receipt me-1"></i>Create Invoice
+                    </button>
+                    <a th:href="@{/invoices}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{layout :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/invoice.js}"></script>
+</body>
+</html>
