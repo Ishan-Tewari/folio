@@ -17,13 +17,17 @@ public class LowStockListener {
     @EventListener
     public void onLowStock(InventoryEvent event) {
         if (event.getEventType() != InventoryEvent.EventType.LOW_STOCK_ALERT) return;
+        String itemKey = "[id=" + event.getItem().getId() + "]";
         String msg = "LOW STOCK: " + event.getItem().getName()
+                + " " + itemKey
                 + " — qty=" + event.getNewQuantity()
                 + " (threshold=" + event.getItem().getLowStockThreshold() + ")";
         log.warn(msg);
-        alerts.removeIf(a -> a.contains(event.getItem().getName()));
-        alerts.add(0, msg);
-        if (alerts.size() > 20) alerts.subList(20, alerts.size()).clear();
+        synchronized (alerts) {
+            alerts.removeIf(a -> a.contains(itemKey));
+            alerts.add(0, msg);
+            if (alerts.size() > 20) alerts.subList(20, alerts.size()).clear();
+        }
     }
 
     public List<String> getAlerts() {

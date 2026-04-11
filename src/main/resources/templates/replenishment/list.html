@@ -67,9 +67,9 @@
                             <td th:text="${o.supplierName ?: '—'}"></td>
                             <td th:text="${o.expectedDeliveryDate}"></td>
                             <td>
-                                <span th:if="${o.status.name() != 'DELIVERED' and o.status.name() != 'CANCELLED' and o.expectedDeliveryDate.isBefore(today)}"
+                                <span th:if="${o.status.name() != 'DELIVERED' and o.status.name() != 'CANCELLED' and o.expectedDeliveryDate != null and o.expectedDeliveryDate.isBefore(today)}"
                                       class="badge bg-danger">Overdue</span>
-                                <span th:unless="${o.status.name() != 'DELIVERED' and o.status.name() != 'CANCELLED' and o.expectedDeliveryDate.isBefore(today)}"
+                                <span th:unless="${o.status.name() != 'DELIVERED' and o.status.name() != 'CANCELLED' and o.expectedDeliveryDate != null and o.expectedDeliveryDate.isBefore(today)}"
                                       class="text-muted small">—</span>
                             </td>
                             <td>

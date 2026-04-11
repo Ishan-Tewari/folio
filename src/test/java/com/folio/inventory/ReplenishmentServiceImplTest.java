@@ -3,6 +3,7 @@ package com.folio.inventory;
 import com.folio.inventory.model.dto.ReplenishmentOrderDTO;
 import com.folio.inventory.model.entity.Book;
 import com.folio.inventory.model.entity.ReplenishmentOrder;
+import com.folio.inventory.model.entity.User;
 import com.folio.inventory.model.enums.ReplenishmentStatus;
 import com.folio.inventory.repository.ReplenishmentOrderRepository;
 import com.folio.inventory.repository.UserRepository;
@@ -37,6 +38,7 @@ class ReplenishmentServiceImplTest {
     @BeforeEach
     void setUp() {
         book = new Book();
+        book.setId(1L);
         book.setName("Test Book");
         book.setPrice(new BigDecimal("100.00"));
         book.setQuantity(5);
@@ -54,8 +56,11 @@ class ReplenishmentServiceImplTest {
         dto.setItemId(1L);
         dto.setQuantityOrdered(50);
 
+        User admin = new User();
+        admin.setUsername("admin");
+
         when(itemService.getById(1L)).thenReturn(book);
-        when(userRepository.findByUsername("admin")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         ReplenishmentOrder result = replenishmentService.createOrder(dto, "admin");

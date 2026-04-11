@@ -2,6 +2,7 @@ package com.folio.inventory.service.impl;
 
 import com.folio.inventory.exception.InsufficientStockException;
 import com.folio.inventory.exception.ItemNotFoundException;
+import jakarta.persistence.EntityNotFoundException;
 import com.folio.inventory.model.dto.ItemDTO;
 import com.folio.inventory.model.entity.Book;
 import com.folio.inventory.model.entity.Category;
@@ -48,16 +49,22 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public Item updateItem(Long id, ItemDTO dto) {
         Item existing = getById(id);
+
+        if (existing.getItemType() != dto.getItemType()) {
+            throw new IllegalArgumentException(
+                "Cannot change item type from " + existing.getItemType() + " to " + dto.getItemType());
+        }
+
         itemFactory.applyCommonFields(existing, dto);
 
-        if (existing instanceof Book book && dto.getItemType() == ItemType.BOOK) {
+        if (existing instanceof Book book) {
             book.setAuthor(dto.getAuthor());
             book.setIsbn(dto.getIsbn());
             book.setPublisher(dto.getPublisher());
             book.setPublicationYear(dto.getPublicationYear());
-        } else if (existing instanceof Stationery s && dto.getItemType() == ItemType.STATIONERY) {
+        } else if (existing instanceof Stationery s) {
             s.setBrand(dto.getBrand());
-        } else if (existing instanceof Gift g && dto.getItemType() == ItemType.GIFT) {
+        } else if (existing instanceof Gift g) {
             g.setOccasion(dto.getOccasion());
         }
 
@@ -125,17 +132,30 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Item> getActiveItems() {
+        return itemRepository.findByActiveTrue();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public long countActive() {
         return itemRepository.countByActiveTrue();
     }
 
     private void assignRelations(Item item, ItemDTO dto) {
         if (dto.getCategoryId() != null) {
-            Category cat = categoryRepository.findById(dto.getCategoryId()).orElse(null);
+            Category cat = categoryRepository.findById(dto.getCategoryId())
+                    .orElseThrow(() -> new EntityNotFoundException("Category not found: " + dto.getCategoryId()));
             item.setCategory(cat);
         }
         if (dto.getShelfId() != null) {
-            Shelf shelf = shelfRepository.findById(dto.getShelfId()).orElse(null);
+            Shelf shelf = shelfRepository.findById(dto.getShelfId())
+                    .orElseThrow(() -> new EntityNotFoundException("Shelf not found: " + dto.getShelfId()));
+            long itemsOnShelf = itemRepository.countByShelfIdAndActiveTrue(shelf.getId());
+            if (itemsOnShelf >= shelf.getCapacity()) {
+                throw new IllegalStateException(
+                    "Shelf " + shelf.getCode() + " is at full capacity (" + shelf.getCapacity() + ").");
+            }
             item.setShelf(shelf);
         }
     }

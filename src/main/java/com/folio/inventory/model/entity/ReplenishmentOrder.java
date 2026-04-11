@@ -49,12 +49,13 @@ public class ReplenishmentOrder {
     private User createdBy;
 
     @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
     @PrePersist
     public void prePersist() {
+        this.createdAt = LocalDateTime.now();
         if (expectedDeliveryDate == null) {
-            expectedDeliveryDate = orderDate.plusDays(180);
+            expectedDeliveryDate = orderDate.plusDays(14);
         }
     }
 }

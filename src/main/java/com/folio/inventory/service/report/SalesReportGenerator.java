@@ -21,15 +21,15 @@ public class SalesReportGenerator extends AbstractReportGenerator<SalesReportDTO
     @Override
     protected List<SalesReportDTO> fetchData(LocalDate from, LocalDate to) {
         LocalDateTime start = (from != null ? from : LocalDate.now().minusMonths(1)).atStartOfDay();
-        LocalDateTime end = (to != null ? to : LocalDate.now()).atTime(23, 59, 59);
+        LocalDateTime end = (to != null ? to : LocalDate.now()).atTime(java.time.LocalTime.MAX);
 
         String jpql = """
-            SELECT li.item.id, li.itemNameSnapshot, li.item.itemType,
+            SELECT li.item.id, li.itemNameSnapshot, TYPE(li.item),
                    SUM(li.quantity), SUM(li.lineTotal)
             FROM InvoiceLineItem li
             WHERE li.invoice.createdAt BETWEEN :start AND :end
               AND li.item IS NOT NULL
-            GROUP BY li.item.id, li.itemNameSnapshot, li.item.itemType
+            GROUP BY li.item.id, li.itemNameSnapshot, TYPE(li.item)
             ORDER BY SUM(li.lineTotal) DESC
             """;
 
@@ -41,7 +41,7 @@ public class SalesReportGenerator extends AbstractReportGenerator<SalesReportDTO
         return rows.stream().map(r -> new SalesReportDTO(
                 ((Number) r[0]).longValue(),
                 (String) r[1],
-                (String) r[2],
+                ((Class<?>) r[2]).getSimpleName(),
                 ((Number) r[3]).longValue(),
                 (BigDecimal) r[4]
         )).toList();

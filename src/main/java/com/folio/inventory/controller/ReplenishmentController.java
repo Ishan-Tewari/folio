@@ -2,7 +2,7 @@ package com.folio.inventory.controller;
 
 import com.folio.inventory.model.dto.ReplenishmentOrderDTO;
 import com.folio.inventory.model.enums.ReplenishmentStatus;
-import com.folio.inventory.repository.ItemRepository;
+import com.folio.inventory.service.interfaces.ItemService;
 import com.folio.inventory.service.interfaces.ReplenishmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +25,13 @@ import java.time.LocalDate;
 public class ReplenishmentController {
 
     private final ReplenishmentService replenishmentService;
-    private final ItemRepository itemRepository;
+    private final ItemService itemService;
 
     @GetMapping
     public String list(Model model,
                        @RequestParam(required = false) ReplenishmentStatus status,
                        @RequestParam(defaultValue = "0") int page) {
-        model.addAttribute("orders", replenishmentService.list(status, PageRequest.of(page, 20, Sort.by("createdAt").descending())));
+        model.addAttribute("orders", replenishmentService.list(status, PageRequest.of(Math.max(0, page), 20, Sort.by("createdAt").descending())));
         model.addAttribute("selectedStatus", status);
         model.addAttribute("statuses", ReplenishmentStatus.values());
         model.addAttribute("today", LocalDate.now());
@@ -45,7 +45,7 @@ public class ReplenishmentController {
         ReplenishmentOrderDTO dto = new ReplenishmentOrderDTO();
         if (itemId != null) dto.setItemId(itemId);
         model.addAttribute("dto", dto);
-        model.addAttribute("items", itemRepository.findAll());
+        model.addAttribute("items", itemService.getActiveItems());
         model.addAttribute("activePage", "replenishment");
         return "replenishment/create";
     }
@@ -55,7 +55,7 @@ public class ReplenishmentController {
                          BindingResult result, Model model,
                          @AuthenticationPrincipal UserDetails user) {
         if (result.hasErrors()) {
-            model.addAttribute("items", itemRepository.findAll());
+            model.addAttribute("items", itemService.getActiveItems());
             model.addAttribute("activePage", "replenishment");
             return "replenishment/create";
         }

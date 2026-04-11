@@ -50,7 +50,12 @@ public class Invoice {
     private List<InvoiceLineItem> lineItems = new ArrayList<>();
 
     @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+    }
 
     public void addLineItem(InvoiceLineItem lineItem) {
         lineItem.setInvoice(this);

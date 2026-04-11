@@ -15,8 +15,9 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
     @Query("SELECT i FROM Item i WHERE i.active = true AND i.quantity <= i.lowStockThreshold")
     List<Item> findLowStockItems();
 
-    @Query("SELECT i FROM Item i WHERE i.active = true AND LOWER(i.name) LIKE LOWER(CONCAT('%', :query, '%'))")
-    Page<Item> searchByName(String query, Pageable pageable);
-
     long countByActiveTrue();
+
+    long countByShelfIdAndActiveTrue(Long shelfId);
+
+    List<Item> findByActiveTrue();
 }

@@ -2,7 +2,6 @@ package com.folio.inventory.exception;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,14 +40,6 @@ public class GlobalExceptionHandler {
         model.addAttribute("errorTitle", "Duplicate Entry");
         model.addAttribute("errorMessage", ex.getMessage());
         return "error/bad-request";
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public String handleAccessDenied(Model model) {
-        model.addAttribute("errorTitle", "Access Denied");
-        model.addAttribute("errorMessage", "You do not have permission to perform this action.");
-        return "error/forbidden";
     }
 
     @ExceptionHandler(Exception.class)

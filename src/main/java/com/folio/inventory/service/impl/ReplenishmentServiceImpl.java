@@ -37,7 +37,8 @@ public class ReplenishmentServiceImpl implements ReplenishmentService {
         if (dto.getExpectedDeliveryDate() != null) {
             order.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());
         }
-        User creator = userRepository.findByUsername(createdByUsername).orElse(null);
+        User creator = userRepository.findByUsername(createdByUsername)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("User not found: " + createdByUsername));
         order.setCreatedBy(creator);
         return repository.save(order);
     }
@@ -45,6 +46,16 @@ public class ReplenishmentServiceImpl implements ReplenishmentService {
     @Override
     public ReplenishmentOrder updateStatus(Long id, ReplenishmentStatus newStatus) {
         ReplenishmentOrder order = getById(id);
+        ReplenishmentStatus currentStatus = order.getStatus();
+
+        if (currentStatus == ReplenishmentStatus.DELIVERED || currentStatus == ReplenishmentStatus.CANCELLED) {
+            throw new IllegalStateException(
+                "Cannot change status of a " + currentStatus + " replenishment order.");
+        }
+        if (newStatus == ReplenishmentStatus.PENDING && currentStatus != ReplenishmentStatus.PENDING) {
+            throw new IllegalStateException("Cannot revert replenishment order back to PENDING.");
+        }
+
         order.setStatus(newStatus);
         if (newStatus == ReplenishmentStatus.DELIVERED) {
             order.setActualDeliveryDate(LocalDate.now());

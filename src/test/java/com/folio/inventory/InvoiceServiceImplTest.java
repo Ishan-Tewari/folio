@@ -6,6 +6,7 @@ import com.folio.inventory.model.dto.InvoiceLineItemDTO;
 import com.folio.inventory.model.entity.Book;
 import com.folio.inventory.model.entity.Gift;
 import com.folio.inventory.model.entity.Invoice;
+import com.folio.inventory.model.entity.User;
 import com.folio.inventory.model.enums.PaymentMethod;
 import com.folio.inventory.repository.InvoiceRepository;
 import com.folio.inventory.repository.UserRepository;
@@ -67,8 +68,11 @@ class InvoiceServiceImplTest {
         dto.setPaymentMethod(PaymentMethod.CASH);
         dto.setLineItems(List.of(line));
 
+        User admin = new User();
+        admin.setUsername("admin");
+
         when(itemService.getById(1L)).thenReturn(book);
-        when(userRepository.findByUsername("admin")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
         when(invoiceRepository.countTodayInvoices(any())).thenReturn(0L);
         when(invoiceRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -90,8 +94,11 @@ class InvoiceServiceImplTest {
         dto.setPaymentMethod(PaymentMethod.UPI);
         dto.setLineItems(List.of(line));
 
+        User staff = new User();
+        staff.setUsername("staff");
+
         when(itemService.getById(2L)).thenReturn(gift);
-        when(userRepository.findByUsername("staff")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("staff")).thenReturn(Optional.of(staff));
         when(invoiceRepository.countTodayInvoices(any())).thenReturn(0L);
         when(invoiceRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -112,7 +119,11 @@ class InvoiceServiceImplTest {
         dto.setPaymentMethod(PaymentMethod.CASH);
         dto.setLineItems(List.of(line));
 
+        User admin = new User();
+        admin.setUsername("admin");
+
         when(itemService.getById(1L)).thenReturn(book);
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
 
         assertThatThrownBy(() -> invoiceService.createInvoice(dto, "admin"))
                 .isInstanceOf(InsufficientStockException.class);

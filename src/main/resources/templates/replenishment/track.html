@@ -58,7 +58,7 @@
                             <dt class="col-5 text-muted">Expected Delivery</dt>
                             <dd class="col-7">
                                 <span th:text="${order.expectedDeliveryDate}"></span>
-                                <span th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED' and order.expectedDeliveryDate.isBefore(today)}"
+                                <span th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED' and order.expectedDeliveryDate != null and order.expectedDeliveryDate.isBefore(today)}"
                                       class="badge bg-danger ms-1">Overdue</span>
                             </dd>
                             <dt class="col-5 text-muted" th:if="${order.actualDeliveryDate != null}">Actual Delivery</dt>

@@ -39,7 +39,7 @@ public class ItemController {
                        @RequestParam(required = false) Long categoryId,
                        @RequestParam(defaultValue = "0") int page) {
         Page<Item> items = itemService.search(query, type, categoryId,
-                PageRequest.of(page, 20, Sort.by("name")));
+                PageRequest.of(Math.max(0, page), 20, Sort.by("name")));
         model.addAttribute("items", items);
         model.addAttribute("query", query);
         model.addAttribute("selectedType", type);
@@ -111,6 +111,7 @@ public class ItemController {
     public String edit(@PathVariable Long id, @Valid @ModelAttribute ItemDTO itemDTO,
                        BindingResult result, Model model) {
         if (result.hasErrors()) {
+            model.addAttribute("item", itemService.getById(id));
             model.addAttribute("categories", categoryRepository.findAll());
             model.addAttribute("shelves", shelfRepository.findAll());
             model.addAttribute("itemTypes", ItemType.values());

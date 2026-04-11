@@ -16,5 +16,6 @@ public interface ItemService {
     Page<Item> search(String query, ItemType type, Long categoryId, Pageable pageable);
     void adjustStock(Long itemId, int quantityDelta);
     List<Item> getLowStockItems();
+    List<Item> getActiveItems();
     long countActive();
 }

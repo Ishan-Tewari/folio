@@ -27,6 +27,7 @@ import com.folio.inventory.service.strategy.StandardTaxStrategy;
 import com.folio.inventory.service.strategy.TaxStrategy;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -53,26 +54,24 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public Invoice createInvoice(InvoiceDTO dto, String createdByUsername) {
-        // Validate stock upfront
-        for (InvoiceLineItemDTO lineDto : dto.getLineItems()) {
-            Item item = itemService.getById(lineDto.getItemId());
-            if (item.getQuantity() < lineDto.getQuantity()) {
-                throw new InsufficientStockException(item.getName(), item.getQuantity(), lineDto.getQuantity());
-            }
-        }
-
         Invoice invoice = new Invoice();
         invoice.setCustomerName(dto.getCustomerName());
         invoice.setCustomerPhone(dto.getCustomerPhone());
         invoice.setPaymentMethod(dto.getPaymentMethod());
 
-        User creator = userRepository.findByUsername(createdByUsername).orElse(null);
+        User creator = userRepository.findByUsername(createdByUsername)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + createdByUsername));
         invoice.setCreatedBy(creator);
 
         BigDecimal totalTax = BigDecimal.ZERO;
 
+        // Validate stock, decrement, and build line items in a single pass to avoid TOCTOU
         for (InvoiceLineItemDTO lineDto : dto.getLineItems()) {
             Item item = itemService.getById(lineDto.getItemId());
+            if (item.getQuantity() < lineDto.getQuantity()) {
+                throw new InsufficientStockException(item.getName(), item.getQuantity(), lineDto.getQuantity());
+            }
+            itemService.adjustStock(lineDto.getItemId(), -lineDto.getQuantity());
 
             BigDecimal lineTotal = pricingStrategy.calculatePrice(item, lineDto.getQuantity());
             TaxStrategy taxStrategy = item.getItemType() == ItemType.BOOK ? BOOK_TAX : STANDARD_TAX;
@@ -91,14 +90,14 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setTaxAmount(totalTax);
         invoice.recalculateTotals();
         invoice.setInvoiceNumber(generateInvoiceNumber());
-        Invoice saved = invoiceRepository.save(invoice);
 
-        // Decrement stock after saving
-        for (InvoiceLineItemDTO lineDto : dto.getLineItems()) {
-            itemService.adjustStock(lineDto.getItemId(), -lineDto.getQuantity());
+        try {
+            return invoiceRepository.save(invoice);
+        } catch (DataIntegrityViolationException e) {
+            // Retry once on duplicate invoice number (concurrent creation)
+            invoice.setInvoiceNumber(generateInvoiceNumber());
+            return invoiceRepository.save(invoice);
         }
-
-        return saved;
     }
 
     @Override
@@ -112,7 +111,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional(readOnly = true)
     public Page<Invoice> list(LocalDate from, LocalDate to, Pageable pageable) {
         LocalDateTime start = (from != null ? from : LocalDate.now().minusMonths(1)).atStartOfDay();
-        LocalDateTime end = (to != null ? to : LocalDate.now()).atTime(23, 59, 59);
+        LocalDateTime end = (to != null ? to : LocalDate.now()).atTime(java.time.LocalTime.MAX);
         return invoiceRepository.findByCreatedAtBetweenOrderByCreatedAtDesc(start, end, pageable);
     }
 
@@ -171,6 +170,12 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         document.close();
         return baos.toByteArray();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<Invoice> getRecentInvoices(int limit) {
+        return invoiceRepository.findTop5ByOrderByCreatedAtDesc();
     }
 
     @Override
